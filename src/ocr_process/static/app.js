@@ -38,7 +38,10 @@ function renderInvoices(invoices) {
     const filename = document.createElement("td");
     const status = document.createElement("td");
     const uploadedAt = document.createElement("td");
-    filename.textContent = invoice.filename;
+    const link = document.createElement("a");
+    link.href = `/invoices/${invoice.id}`;
+    link.textContent = invoice.filename;
+    filename.append(link);
     status.textContent = STATUS_LABELS[invoice.status] ?? invoice.status;
     uploadedAt.textContent = formatUploadTime(invoice.uploaded_at);
     row.append(filename, status, uploadedAt);

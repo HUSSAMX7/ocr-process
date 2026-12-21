@@ -15,6 +15,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   overflow-x: hidden;
@@ -128,6 +132,87 @@ button:disabled {
   cursor: wait;
 }
 
+a {
+  color: var(--accent);
+}
+
+.back-link {
+  margin: 0;
+}
+
+.back-link a,
+.button-link {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.button-link.secondary {
+  background: #e7f3ee;
+  color: var(--accent);
+}
+
+.file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.metadata {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.metadata div {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.metadata dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.metadata dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.invoice-image,
+.invoice-pdf {
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.invoice-image:not([hidden]),
+.invoice-pdf:not([hidden]) {
+  display: block;
+}
+
+.invoice-image {
+  height: auto;
+}
+
+.invoice-pdf {
+  min-height: 70vh;
+}
+
 .table-wrap {
   max-width: 100%;
   overflow-x: auto;
@@ -161,7 +246,12 @@ td {
     padding: 16px;
   }
 
-  button {
+  button,
+  .button-link {
     width: 100%;
+  }
+
+  .invoice-pdf {
+    min-height: 50vh;
   }
 }

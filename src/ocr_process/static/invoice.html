@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>تفاصيل الفاتورة</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <p class="back-link"><a href="/">العودة إلى القائمة</a></p>
+
+      <section id="not-found" class="card" hidden>
+        <h1>لم يتم العثور على الفاتورة</h1>
+        <p class="lede">لا توجد فاتورة بهذا المعرف.</p>
+      </section>
+
+      <div id="invoice-view" hidden>
+        <header class="hero">
+          <p class="eyebrow">الفواتير</p>
+          <h1>تفاصيل الفاتورة</h1>
+          <p class="lede">راجع بيانات الفاتورة والملف الأصلي المحفوظ.</p>
+        </header>
+
+        <section class="card" aria-labelledby="metadata-heading">
+          <h2 id="metadata-heading">بيانات الفاتورة</h2>
+          <dl class="metadata">
+            <div>
+              <dt>المعرف</dt>
+              <dd id="invoice-id"></dd>
+            </div>
+            <div>
+              <dt>اسم الملف</dt>
+              <dd id="invoice-filename"></dd>
+            </div>
+            <div>
+              <dt>نوع الملف</dt>
+              <dd id="invoice-content-type"></dd>
+            </div>
+            <div>
+              <dt>الحجم</dt>
+              <dd id="invoice-size"></dd>
+            </div>
+            <div>
+              <dt>الحالة</dt>
+              <dd id="invoice-status"></dd>
+            </div>
+            <div>
+              <dt>وقت الرفع</dt>
+              <dd id="invoice-uploaded-at"></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card" aria-labelledby="file-heading">
+          <h2 id="file-heading">الملف الأصلي</h2>
+          <p class="file-actions">
+            <a id="download-file" class="button-link">تنزيل الملف الأصلي</a>
+            <a id="open-pdf" class="button-link secondary" hidden target="_blank" rel="noopener">فتح ملف PDF</a>
+          </p>
+          <img id="invoice-image" class="invoice-image" alt="صورة الفاتورة" hidden />
+          <iframe id="invoice-pdf" class="invoice-pdf" title="ملف الفاتورة" hidden></iframe>
+        </section>
+      </div>
+
+      <p id="invoice-status-message" class="status" hidden></p>
+    </main>
+    <script src="/static/invoice.js"></script>
+  </body>
+</html>

@@ -47,7 +47,7 @@ def test_stored_source_file_matches_uploaded_bytes(tmp_path, monkeypatch):
     )
     invoice_id = upload.json()["id"]
 
-    downloaded = client.get(f"/api/invoices/{invoice_id}/file")
+    downloaded = client.get(f"/api/invoices/{invoice_id}/file?download=1")
 
     assert downloaded.status_code == 200
     assert downloaded.content == PDF_BYTES

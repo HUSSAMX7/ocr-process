@@ -59,6 +59,10 @@ def create_app() -> FastAPI:
     def home_page():
         return FileResponse(STATIC_DIR / "index.html")
 
+    @app.get("/invoices/{invoice_id}")
+    def invoice_page(invoice_id: str):
+        return FileResponse(STATIC_DIR / "invoice.html")
+
     @app.post("/api/invoices")
     async def upload_invoice(file: UploadFile = File(...)):
         contents = await file.read()
@@ -124,8 +128,26 @@ def create_app() -> FastAPI:
             connection.close()
         return {"invoices": [invoice_payload(row) for row in rows]}
 
+    @app.get("/api/invoices/{invoice_id}")
+    def get_invoice(invoice_id: str):
+        connection = connect()
+        try:
+            row = connection.execute(
+                """
+                SELECT id, filename, content_type, size, status, uploaded_at
+                FROM invoices
+                WHERE id = ?
+                """,
+                (invoice_id,),
+            ).fetchone()
+        finally:
+            connection.close()
+        if row is None:
+            raise HTTPException(status_code=404, detail="Invoice not found")
+        return invoice_payload(row)
+
     @app.get("/api/invoices/{invoice_id}/file")
-    def get_invoice_file(invoice_id: str):
+    def get_invoice_file(invoice_id: str, download: bool = False):
         connection = connect()
         try:
             row = connection.execute(
@@ -140,13 +162,23 @@ def create_app() -> FastAPI:
             connection.close()
         if row is None:
             raise HTTPException(status_code=404, detail="Invoice not found")
+        storage_path = Path(row["storage_path"])
+        if not storage_path.is_file():
+            raise HTTPException(status_code=404, detail="Invoice not found")
         encoded_name = quote(row["filename"])
+        viewable = row["content_type"] in {
+            "application/pdf",
+            "image/jpeg",
+            "image/jpg",
+            "image/png",
+        }
+        disposition = "attachment" if download or not viewable else "inline"
         return Response(
-            content=Path(row["storage_path"]).read_bytes(),
+            content=storage_path.read_bytes(),
             media_type=row["content_type"],
             headers={
                 "X-Content-Type-Options": "nosniff",
-                "Content-Disposition": f"attachment; filename*=UTF-8''{encoded_name}",
+                "Content-Disposition": f"{disposition}; filename*=UTF-8''{encoded_name}",
             },
         )
 
