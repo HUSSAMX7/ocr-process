@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>معالجة الفواتير</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <p class="eyebrow">الفواتير</p>
+        <h1>رفع الفواتير ومتابعتها</h1>
+        <p class="lede">ارفع ملف PDF أو صورة JPEG أو PNG، ثم راجع القائمة أدناه.</p>
+      </header>
+
+      <section class="card" aria-labelledby="upload-heading">
+        <h2 id="upload-heading">رفع فاتورة</h2>
+        <form id="upload-form" class="upload-form">
+          <label class="file-label" for="invoice-file">
+            اختر ملف الفاتورة
+            <span class="file-picker">
+              <input
+                id="invoice-file"
+                name="file"
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                required
+              />
+              <span id="file-name" class="file-name">لم يتم اختيار ملف</span>
+              <span class="file-button">اختيار ملف</span>
+            </span>
+          </label>
+          <button type="submit">رفع الفاتورة</button>
+        </form>
+        <p id="upload-status" class="status" hidden></p>
+      </section>
+
+      <section class="card" aria-labelledby="list-heading">
+        <h2 id="list-heading">قائمة الفواتير</h2>
+        <p id="list-status" class="status" hidden></p>
+        <p id="empty-state" class="empty">لا توجد فواتير مرفوعة</p>
+        <div class="table-wrap" hidden>
+          <table id="invoice-table">
+            <thead>
+              <tr>
+                <th>اسم الملف</th>
+                <th>الحالة</th>
+                <th>وقت الرفع</th>
+              </tr>
+            </thead>
+            <tbody id="invoice-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
