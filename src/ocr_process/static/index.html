@@ -25,7 +25,6 @@
                 name="file"
                 type="file"
                 accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-                required
               />
               <span id="file-name" class="file-name">لم يتم اختيار ملف</span>
               <span class="file-button">اختيار ملف</span>
@@ -33,7 +32,7 @@
           </label>
           <button type="submit">رفع الفاتورة</button>
         </form>
-        <p id="upload-status" class="status" hidden></p>
+        <p id="upload-status" class="status" hidden role="alert"></p>
       </section>
 
       <section class="card" aria-labelledby="list-heading">

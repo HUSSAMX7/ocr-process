@@ -60,6 +60,10 @@ body {
   color: var(--muted);
 }
 
+.status.error {
+  color: #9b2c2c;
+}
+
 .card {
   min-width: 0;
   background: var(--card);

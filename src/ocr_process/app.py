@@ -9,6 +9,23 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+ALLOWED_CONTENT_TYPES = {
+    "application/pdf",
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+}
+
+
+def detected_content_type(contents: bytes) -> str | None:
+    if contents.startswith(b"%PDF"):
+        return "application/pdf"
+    if contents.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if contents.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    return None
+
 
 def data_dir() -> Path:
     return Path(os.environ.get("OCR_PROCESS_DATA_DIR", "data")).resolve()
@@ -64,18 +81,29 @@ def create_app() -> FastAPI:
         return FileResponse(STATIC_DIR / "invoice.html")
 
     @app.post("/api/invoices")
-    async def upload_invoice(file: UploadFile = File(...)):
+    async def upload_invoice(file: UploadFile | None = File(None)):
+        if file is None or not file.filename:
+            return JSONResponse(
+                status_code=400,
+                content={"detail": "No file uploaded"},
+            )
+
         contents = await file.read()
+        content_type = detected_content_type(contents)
+        if content_type is None:
+            return JSONResponse(
+                status_code=415,
+                content={"detail": "Unsupported file type"},
+            )
+
         invoice_id = str(uuid.uuid4())
         filename = file.filename or "invoice"
-        content_type = file.content_type or "application/octet-stream"
         uploaded_at = datetime.now(timezone.utc).isoformat()
         files_dir = data_dir() / "files"
-        files_dir.mkdir(parents=True, exist_ok=True)
         storage_path = files_dir / invoice_id
-        storage_path.write_bytes(contents)
-
         try:
+            files_dir.mkdir(parents=True, exist_ok=True)
+            storage_path.write_bytes(contents)
             connection = connect()
             try:
                 connection.execute(
@@ -98,8 +126,14 @@ def create_app() -> FastAPI:
             finally:
                 connection.close()
         except Exception:
-            storage_path.unlink(missing_ok=True)
-            raise
+            try:
+                storage_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+            return JSONResponse(
+                status_code=500,
+                content={"detail": "Could not save invoice"},
+            )
 
         return JSONResponse(
             status_code=201,
@@ -166,12 +200,7 @@ def create_app() -> FastAPI:
         if not storage_path.is_file():
             raise HTTPException(status_code=404, detail="Invoice not found")
         encoded_name = quote(row["filename"])
-        viewable = row["content_type"] in {
-            "application/pdf",
-            "image/jpeg",
-            "image/jpg",
-            "image/png",
-        }
+        viewable = row["content_type"] in ALLOWED_CONTENT_TYPES
         disposition = "attachment" if download or not viewable else "inline"
         return Response(
             content=storage_path.read_bytes(),

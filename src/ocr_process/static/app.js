@@ -19,6 +19,25 @@ function formatUploadTime(value) {
   }).format(new Date(value));
 }
 
+function showUploadStatus(message, isError) {
+  statusEl.hidden = false;
+  statusEl.textContent = message;
+  statusEl.classList.toggle("error", isError);
+}
+
+function uploadErrorMessage(status) {
+  if (status === 400) {
+    return "لم يتم اختيار ملف.";
+  }
+  if (status === 415) {
+    return "نوع الملف غير مدعوم. ارفع ملف PDF أو JPEG أو PNG.";
+  }
+  if (status === 500) {
+    return "تعذر حفظ الفاتورة.";
+  }
+  return "تعذر رفع الفاتورة.";
+}
+
 function showListError() {
   emptyState.hidden = true;
   tableWrap.hidden = true;
@@ -71,13 +90,13 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const file = fileInput.files[0];
   if (!file) {
+    showUploadStatus("لم يتم اختيار ملف.", true);
     return;
   }
 
   const body = new FormData();
   body.append("file", file);
-  statusEl.hidden = false;
-  statusEl.textContent = "جارٍ رفع الفاتورة...";
+  showUploadStatus("جارٍ رفع الفاتورة...", false);
   submitButton.disabled = true;
 
   try {
@@ -87,16 +106,17 @@ form.addEventListener("submit", async (event) => {
     });
 
     if (!response.ok) {
-      statusEl.textContent = "تعذر رفع الفاتورة.";
+      showUploadStatus(uploadErrorMessage(response.status), true);
+      await loadInvoices();
       return;
     }
 
     form.reset();
     fileName.textContent = "لم يتم اختيار ملف";
-    statusEl.textContent = "تم رفع الفاتورة.";
+    showUploadStatus("تم رفع الفاتورة.", false);
     await loadInvoices();
   } catch {
-    statusEl.textContent = "تعذر رفع الفاتورة.";
+    showUploadStatus("تعذر رفع الفاتورة.", true);
   } finally {
     submitButton.disabled = false;
   }
